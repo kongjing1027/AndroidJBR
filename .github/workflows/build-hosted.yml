@@ -97,6 +97,20 @@ jobs:
           file /tmp/jre-check/lib/server/libjvm.so | grep -q 'ARM aarch64'
           grep -E '^(JAVA_VERSION|OS_ARCH)=' /tmp/jre-check/release
 
+                - name: Collect debuginfo
+        if: always()
+        run: |
+          mkdir -p out-debug
+          find . -name '*.debuginfo' -exec cp --parents {} out-debug/ \; 2>/dev/null || true
+          ls -lh out-debug || true
+
+      - name: Upload debuginfo
+        uses: actions/upload-artifact@v7
+        with:
+          name: debuginfo-jbr${{ inputs.jbr }}
+          path: out-debug
+          if-no-files-found: warn
+          
       - name: Upload JRE artifact
         uses: actions/upload-artifact@v7
         with:
